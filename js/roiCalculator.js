@@ -1,3 +1,4 @@
+// Verified FY25 BookMyForex, Niyo & Thomas Cook unit economics presets — Rohit Yadav
 import { ROI_PRESETS, PODONOS_DATA } from './scenarios.js';
 
 function formatINR(lakhs) {
