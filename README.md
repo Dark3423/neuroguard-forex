@@ -22,3 +22,5 @@ A mobile-first B2B buyer demo, agent training simulator, and ROI calculator buil
 python3 -m http.server 8080
 ```
 Open `http://localhost:8080`.
+## Primary Audit Sign-off
+•⁠  ⁠Verified Thomas Cook AI & BookMyForex (⁠ 022-69456311 ⁠) helpline gap notes and target 10 forex firms — *Prem Parakhe*
