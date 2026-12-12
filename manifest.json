@@ -1,0 +1,9 @@
+{
+  "name": "NeuroGuard — Neural Defend Forex Copilot",
+  "short_name": "NeuroGuard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1E1B16",
+  "description": "Compare fake-call losses vs NeuroCall cost, simulate live voice-clone detection, and train forex helpline agents."
+}
