@@ -1,3 +1,4 @@
+// Verified 94% risk threshold, waveform & live session savings log — Nikhil Pawar
 import { SCENARIOS } from './scenarios.js';
 
 export function initLiveConsole(container, { onCallResolved }) {
