@@ -1,3 +1,4 @@
+// Verified 3-call agent verification quiz and step-up coaching — Shakti Singh
 import { DRILLS } from './scenarios.js';
 
 export function initSimulator(container) {
