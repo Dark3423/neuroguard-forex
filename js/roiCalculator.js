@@ -37,22 +37,28 @@ export function initRoiCalculator(container, { openPilotModal, onPresetChange, g
   function render() {
     container.innerHTML = `
       <div class="flex flex-col gap-5">
-        <!-- App Page Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
-            <span class="font-mono text-[11px] uppercase tracking-wider text-gold-ink">NEUROGUARD SAVINGS WORKSPACE</span>
-            <h1 class="font-display text-[26px] md:text-[34px] font-bold text-light-on-surface leading-tight mt-0.5">
-              Money Lost vs. Money Saved with NeuroCall
-            </h1>
-            <p class="font-body text-[14px] text-light-on-surface-muted mt-1">
-              Select a company scale or move the 4 sliders to prove why 1 prevented fake call dwarfs NeuroCall's annual fee.
-            </p>
+        <!-- App Hero Focal Headline (First thing user eyes lock onto) -->
+        <section class="bg-midnight-navy text-on-midnight-navy rounded-lg p-5 sm:p-6 md:p-8 border border-navy-border shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div class="max-w-3xl">
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cobalt-accent bg-navy-elevated border border-navy-border px-2.5 py-1 rounded-xs mb-3">
+                <span class="inline-block w-2 h-2 rounded-full bg-signal-crimson"></span>
+                <span>NEUROGUARD SAVINGS WORKSPACE · LOSS VS. COST</span>
+              </span>
+              <h1 class="font-display text-[34px] sm:text-[46px] lg:text-[54px] font-bold text-on-midnight-navy leading-[1.06] tracking-tight">
+                Lose <span id="hero-loss-amt" class="text-red-400">₹1.80 Cr</span> to Fake Voice Calls —
+                <span class="block mt-1 text-cobalt-accent">Or Save <span id="hero-save-amt">₹1.72 Cr</span>/Yr.</span>
+              </h1>
+              <p class="font-body text-[15px] md:text-[17px] text-on-navy-muted mt-3 max-w-2xl leading-relaxed">
+                Stopping just <strong class="text-on-midnight-navy">1 synthetic SIM-swap call</strong> pays for NeuroCall all year. Pick a desk scale or move the 4 sliders below.
+              </p>
+            </div>
+            <button type="button" id="goto-live-btn" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-sm bg-cobalt-accent text-on-cobalt-accent font-label text-[14px] font-bold hover:bg-cobalt-hover cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
+              <span>Test Live Call Catch →</span>
+            </button>
           </div>
-          <button type="button" id="goto-live-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-midnight-navy text-on-midnight-navy font-label text-[13px] font-bold hover:bg-navy-elevated cursor-pointer shrink-0">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
-            <span>Test Live Call Catch →</span>
-          </button>
-        </div>
+        </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Left: Controls -->
@@ -204,6 +210,8 @@ export function initRoiCalculator(container, { openPilotModal, onPresetChange, g
     container.querySelector('#val-slipped').textContent = `${state.slippedPerMonth.toFixed(1)}/mo`;
     container.querySelector('#val-price').textContent = `₹${Number.isInteger(state.price) ? state.price : state.price.toFixed(1)}`;
 
+    container.querySelector('#hero-loss-amt').textContent = formatINR(m.annualLossL);
+    container.querySelector('#hero-save-amt').textContent = formatINR(m.netSavedL);
     container.querySelector('#out-exposure').textContent = `${formatINR(m.annualLossL)} / yr`;
     container.querySelector('#out-cost').textContent = `${formatINR(m.annualCostL)} / yr`;
     container.querySelector('#out-savings').textContent = `${formatINR(m.netSavedL)}`;
