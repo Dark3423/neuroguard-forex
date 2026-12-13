@@ -15,7 +15,7 @@ export function initSimulator(container) {
         <div>
           <span class="font-mono text-[11px] uppercase tracking-wider text-gold-ink">FRONTLINE AGENT TRAINING</span>
           <h1 class="font-display text-[26px] md:text-[32px] font-bold text-light-on-surface leading-tight mt-0.5">
-            3-Call Quiz for Your Support Team
+            <span class="sec-hl">3-Call Quiz</span> for Your Support Team
           </h1>
           <p class="font-body text-[14px] text-light-on-surface-muted mt-1">
             All 3 callers pass normal password/passport checks. Pick the right action using NeuroCall's live signal.
@@ -96,6 +96,7 @@ export function initSimulator(container) {
       currentDrill = (currentDrill + 1) % DRILLS.length;
       if (currentDrill === 0) score = 0;
       render();
+      document.dispatchEvent(new CustomEvent('neuroguard:animate-view', { detail: container }));
     });
   }
 

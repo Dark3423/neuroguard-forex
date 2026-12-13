@@ -15,10 +15,10 @@ export const SCENARIOS = {
     alertTitle: 'AI Voice Clone Detected (94%)',
     alertDesc: 'Voice lacks natural human breathing and sounds AI-generated. Do not block automatically—ask for a quick Video Check.',
     transcript: [
-      { sec: 2, speaker: 'CALLER', text: 'Hi, I am in Dubai and lost my Indian SIM. I need to change my email to get OTPs.', score: 34, flag: false },
-      { sec: 5, speaker: 'AGENT', text: 'Sure sir, your DOB, Passport, and last 4 card digits match.', score: 52, flag: false },
-      { sec: 8, speaker: 'CALLER', text: 'Please update the email now—my hotel is waiting for payment!', score: 86, flag: true },
-      { sec: 11, speaker: 'NEUROCALL', text: 'WARNING (94%): Voice matches AI-cloned speech patterns. Hold email change.', score: 94, flag: true }
+      { sec: 0, dur: 6.49, audio: 'audio/trick1_0.m4a', speaker: 'CALLER', text: 'Hi, I am in Dubai and lost my Indian SIM. I need to change my email to get OTPs.', score: 34, flag: false },
+      { sec: 7, dur: 4.04, audio: 'audio/trick1_1.m4a', speaker: 'AGENT', text: 'Sure sir, your DOB, Passport, and last 4 card digits match.', score: 52, flag: false },
+      { sec: 11, dur: 3.46, audio: 'audio/trick1_2.m4a', speaker: 'CALLER', text: 'Please update the email now—my hotel is waiting for payment!', score: 86, flag: true },
+      { sec: 15, dur: 5.69, audio: 'audio/trick1_3.m4a', speaker: 'NEUROCALL', text: 'WARNING (94%): Voice matches AI-cloned speech patterns. Hold email change.', score: 94, flag: true }
     ],
     feedback: {
       stepup: { ok: true, saved: 1240000, msg: '₹12,40,000 Saved: Sent a 15-second passport + selfie video check. The scammer hung up immediately.' },
@@ -43,9 +43,9 @@ export const SCENARIOS = {
     alertTitle: 'Someone Coaching Caller in Background (87%)',
     alertDesc: 'Real human voice, but a second whispered voice was caught feeding lines off-mic. Call back on trusted number.',
     transcript: [
-      { sec: 2, speaker: 'CALLER', text: 'Yes, please cancel the university transfer and send ₹8,50,000 to this new account.', score: 41, flag: false },
-      { sec: 6, speaker: 'NEUROCALL', text: 'WARNING (87%): Second whispered voice ("say urgent medical") heard behind caller.', score: 87, flag: true },
-      { sec: 9, speaker: 'CALLER', text: 'It is an urgent medical fee, my Indian SIM has no roaming.', score: 87, flag: false }
+      { sec: 0, dur: 5.63, audio: 'audio/trick2_0.m4a', speaker: 'CALLER', text: 'Yes, please cancel the university transfer and send ₹8,50,000 to this new account.', score: 41, flag: false },
+      { sec: 6, dur: 6.57, audio: 'audio/trick2_1.m4a', speaker: 'NEUROCALL', text: 'WARNING (87%): Second whispered voice ("say urgent medical") heard behind caller.', score: 87, flag: true },
+      { sec: 13, dur: 3.88, audio: 'audio/trick2_2.m4a', speaker: 'CALLER', text: 'It is an urgent medical fee, my Indian SIM has no roaming.', score: 87, flag: false }
     ],
     feedback: {
       stepup: { ok: true, saved: 850000, msg: '₹8,50,000 Saved: Live video check exposed the scammer coaching from behind.' },
@@ -70,9 +70,9 @@ export const SCENARIOS = {
     alertTitle: 'Recorded Clip + AI Voice Switch (89%)',
     alertDesc: 'Greeting sounded real (34%), then switched to an AI voice (89%) pushing urgency to skip rules.',
     transcript: [
-      { sec: 2, speaker: 'CALLER', text: 'Hi! Hope your night shift is going well—this is Neha from Apex Logistics.', score: 34, flag: false },
-      { sec: 6, speaker: 'CALLER', text: 'Our director is at the hotel desk. Please load ₹9,80,000 now and skip morning approval!', score: 78, flag: true },
-      { sec: 10, speaker: 'NEUROCALL', text: 'WARNING (89%): Voice shifted mid-call into AI-generated audio.', score: 89, flag: true }
+      { sec: 0, dur: 4.32, audio: 'audio/trick3_0.m4a', speaker: 'CALLER', text: 'Hi! Hope your night shift is going well—this is Neha from Apex Logistics.', score: 34, flag: false },
+      { sec: 5, dur: 6.72, audio: 'audio/trick3_1.m4a', speaker: 'CALLER', text: 'Our director is at the hotel desk. Please load ₹9,80,000 now and skip morning approval!', score: 78, flag: true },
+      { sec: 12, dur: 5.15, audio: 'audio/trick3_2.m4a', speaker: 'NEUROCALL', text: 'WARNING (89%): Voice shifted mid-call into AI-generated audio.', score: 89, flag: true }
     ],
     feedback: {
       stepup: { ok: true, saved: 980000, msg: '₹9,80,000 Saved: Quick video check stopped the urgent rule-bypass.' },
@@ -97,9 +97,9 @@ export const SCENARIOS = {
     alertTitle: 'Real Human Voice Confirmed (8% Risk)',
     alertDesc: 'Natural human voice & breathing confirmed despite loud airport announcements. Safe to help immediately.',
     transcript: [
-      { sec: 2, speaker: 'CALLER', text: 'Hi, sorry for the airport noise—my card declined at duty free and my SIM has no signal.', score: 11, flag: false },
-      { sec: 6, speaker: 'NEUROCALL', text: 'SAFE (8%): Real human voice confirmed even with airport background noise.', score: 8, flag: false },
-      { sec: 9, speaker: 'AGENT', text: 'No problem Mr. Patel, unblocking your card right now.', score: 8, flag: false }
+      { sec: 0, dur: 5.11, audio: 'audio/control_0.m4a', speaker: 'CALLER', text: 'Hi, sorry for the airport noise—my card declined at duty free and my SIM has no signal.', score: 11, flag: false },
+      { sec: 5, dur: 5.33, audio: 'audio/control_1.m4a', speaker: 'NEUROCALL', text: 'SAFE (8%): Real human voice confirmed even with airport background noise.', score: 8, flag: false },
+      { sec: 11, dur: 3.50, audio: 'audio/control_2.m4a', speaker: 'AGENT', text: 'No problem Mr. Patel, unblocking your card right now.', score: 8, flag: false }
     ],
     feedback: {
       stepup: { ok: false, saved: 0, msg: 'Slows Down Real Customer: NeuroCall confirmed this is a real voice (8% risk). Just unblock it.' },

@@ -4,30 +4,47 @@ import { SCENARIOS } from './scenarios.js';
 export function initLiveConsole(container, { onCallResolved }) {
   let activeKey = 'trick1';
   let isPlaying = false;
-  let elapsed = 0;
-  let timer = null;
+  let isPaused = false;
+  let lineIdx = -1;
+  let elapsedSec = 0;
+  let clockTimer = null;
+  let beatTimer = null;
+  let currentAudio = null;
   let audioOn = true;
-  let spokenSecs = new Set();
+  let runToken = 0;
   const incidentLog = [];
 
   function stopPlayback() {
+    runToken += 1;
     isPlaying = false;
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
+    isPaused = false;
+    if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
     }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (beatTimer) {
+      clearTimeout(beatTimer);
+      beatTimer = null;
+    }
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.src = '';
+      currentAudio = null;
     }
   }
 
-  function speak(line) {
-    if (!audioOn || !('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(line.text);
-    u.rate = line.speaker === 'CALLER' ? 1.05 : 1.0;
-    u.pitch = line.speaker === 'CALLER' ? 0.92 : 1.05;
-    window.speechSynthesis.speak(u);
-  }
+  document.addEventListener('neuroguard:stop-calls', () => {
+    if (isPlaying || isPaused) {
+      stopPlayback();
+      const icon = container.querySelector('#crm-play-icon');
+      const label = container.querySelector('#crm-play-label');
+      const waveStatus = container.querySelector('#wave-status');
+      if (icon) icon.textContent = 'play_arrow';
+      if (label) label.textContent = 'Simulate Call';
+      if (waveStatus) waveStatus.textContent = 'READY';
+      container.querySelectorAll('#waveform-bars > div').forEach((b) => b.classList.remove('wave-bar-active'));
+    }
+  });
 
   function render() {
     const s = SCENARIOS[activeKey];
@@ -38,7 +55,7 @@ export function initLiveConsole(container, { onCallResolved }) {
         <div>
           <span class="font-mono text-[11px] uppercase tracking-wider text-gold-ink">LIVE AGENT CONSOLE</span>
           <h1 class="font-display text-[26px] md:text-[32px] font-bold text-light-on-surface leading-tight mt-0.5">
-            Watch NeuroCall Catch a Fake Call Mid-Conversation
+            Watch NeuroCall <span class="sec-hl">Catch a Fake Call Mid-Conversation</span>
           </h1>
           <p class="font-body text-[14px] text-light-on-surface-muted mt-1">
             Even when the caller passes DOB, Passport, and Card digits, NeuroCall warns the agent before money leaves.
@@ -51,7 +68,7 @@ export function initLiveConsole(container, { onCallResolved }) {
             const active = item.id === activeKey;
             const colorCls = item.isThreat ? 'text-signal-crimson' : 'text-emerald-verify';
             return `
-              <button type="button" data-scen="${item.id}" class="text-left bg-light-surface ${active ? 'border-2 border-cobalt-accent shadow-sm' : 'border border-border-crisp hover:border-midnight-navy'} rounded-md p-3.5 flex flex-col justify-between gap-1.5 transition-colors cursor-pointer">
+              <button type="button" data-scen="${item.id}" class="card-lift text-left bg-light-surface ${active ? 'border-2 border-cobalt-accent shadow-sm' : 'border border-border-crisp hover:border-midnight-navy'} rounded-md p-3.5 flex flex-col justify-between gap-1.5 transition-colors cursor-pointer">
                 <div class="flex items-center justify-between gap-1 w-full">
                   <span class="font-mono text-[11px] ${colorCls} uppercase font-bold">${item.tag}</span>
                   <span class="material-symbols-outlined text-[18px] ${colorCls}" aria-hidden="true">${item.icon}</span>
@@ -193,45 +210,39 @@ export function initLiveConsole(container, { onCallResolved }) {
     bindEvents();
   }
 
-  function updateStream(sec) {
+  function updateTranscriptUI(idx, isFinal) {
     const s = SCENARIOS[activeKey];
-    const timerEl = container.querySelector('#crm-timer');
-    if (timerEl) timerEl.textContent = `00:${String(sec).padStart(2, '0')}`;
-
-    const visible = s.transcript.filter((l) => l.sec <= sec);
-    let score = 12;
-    if (visible.length > 0) {
-      score = visible[visible.length - 1].score;
-      visible.forEach((l) => {
-        if (!spokenSecs.has(l.sec)) {
-          spokenSecs.add(l.sec);
-          speak(l);
-        }
-      });
-
-      const box = container.querySelector('#crm-transcript');
-      box.innerHTML = visible.map((line) => `
-        <div class="flex flex-col gap-0.5 p-2 rounded-xs ${line.flag ? 'bg-crimson-tint border border-signal-crimson/20' : 'bg-light-surface border border-border-crisp'}">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[11px] ${line.flag ? 'text-on-crimson-tint font-bold' : 'text-midnight-navy'}">${line.speaker}</span>
-            <span class="font-mono text-[11px] text-light-on-surface-muted tabular-nums">00:${String(line.sec).padStart(2, '0')}</span>
+    const visible = s.transcript.slice(0, idx + 1);
+    const box = container.querySelector('#crm-transcript');
+    if (box) {
+      box.innerHTML = visible.map((line, i) => {
+        const speakingNow = !isFinal && i === idx;
+        return `
+          <div class="flex flex-col gap-0.5 p-2 rounded-xs transition-all ${
+            line.flag ? 'bg-crimson-tint border border-signal-crimson/25' : 'bg-light-surface border border-border-crisp'
+          } ${speakingNow ? 'ring-2 ring-cobalt-accent shadow-xs' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] flex items-center gap-1.5 ${line.flag ? 'text-on-crimson-tint font-bold' : 'text-midnight-navy font-semibold'}">
+                <span>${line.speaker}</span>
+                ${speakingNow ? '<span class="px-1.5 py-0.2 rounded-xs bg-cobalt-accent text-on-cobalt-accent text-[9px] uppercase">Speaking</span>' : ''}
+              </span>
+              <span class="font-mono text-[11px] text-light-on-surface-muted tabular-nums">00:${String(line.sec).padStart(2, '0')}</span>
+            </div>
+            <p class="font-body text-[13px] ${line.flag ? 'text-on-crimson-tint font-semibold' : 'text-light-on-surface'}">${line.text}</p>
           </div>
-          <p class="font-body text-[13px] ${line.flag ? 'text-on-crimson-tint font-semibold' : 'text-light-on-surface'}">${line.text}</p>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
-    const maxSec = s.transcript[s.transcript.length - 1].sec + 1;
-    const isFinal = sec >= maxSec;
-    if (isFinal) score = s.riskScore;
-
+    const score = isFinal ? s.riskScore : (visible[visible.length - 1]?.score ?? 12);
     const scoreText = container.querySelector('#risk-score-text');
     const meterFill = container.querySelector('#risk-meter-fill');
     const alertBox = container.querySelector('#risk-alert-box');
     const alertIcon = container.querySelector('#risk-alert-icon');
     const alertTitle = container.querySelector('#risk-alert-title');
     const alertDesc = container.querySelector('#risk-alert-desc');
+    if (!scoreText) return;
 
     scoreText.textContent = `${score}%`;
     meterFill.style.width = `${score}%`;
@@ -260,41 +271,151 @@ export function initLiveConsole(container, { onCallResolved }) {
     } else {
       scoreText.className = 'font-mono text-[22px] font-bold text-emerald-verify tabular-nums';
       meterFill.className = 'h-full bg-emerald-verify transition-all';
+      alertBox.className = 'p-3 rounded-sm bg-light-surface-slate border border-border-crisp flex items-start gap-2.5';
+      alertIcon.className = 'material-symbols-outlined text-[18px] text-emerald-verify shrink-0';
+      alertIcon.textContent = 'graphic_eq';
+      alertTitle.className = 'font-label text-[13px] font-bold text-light-on-surface';
+      alertDesc.className = 'font-body text-[12px] text-light-on-surface-muted';
       alertTitle.textContent = 'Checking live call voice...';
       alertDesc.textContent = 'Static details matched; monitoring voice authenticity.';
     }
+  }
 
-    if (sec >= maxSec + 1) {
-      stopPlayback();
-      container.querySelector('#crm-play-icon').textContent = 'replay';
-      container.querySelector('#crm-play-label').textContent = 'Replay Call';
-      container.querySelector('#wave-status').textContent = s.isThreat ? 'ALERT FLAGGED' : 'HUMAN VERIFIED';
-      container.querySelectorAll('#waveform-bars > div').forEach((b) => b.classList.remove('wave-bar-active'));
+  function finishPlayback() {
+    const s = SCENARIOS[activeKey];
+    isPlaying = false;
+    isPaused = false;
+    if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+    updateTranscriptUI(s.transcript.length - 1, true);
+    container.querySelector('#crm-play-icon').textContent = 'replay';
+    container.querySelector('#crm-play-label').textContent = 'Replay Call';
+    container.querySelector('#wave-status').textContent = s.isThreat ? 'ALERT FLAGGED' : 'HUMAN VERIFIED';
+    container.querySelectorAll('#waveform-bars > div').forEach((b) => b.classList.remove('wave-bar-active'));
+  }
+
+  function playLineStep(idx, token) {
+    if (token !== runToken || !isPlaying) return;
+    const s = SCENARIOS[activeKey];
+    if (idx >= s.transcript.length) {
+      finishPlayback();
+      return;
+    }
+
+    lineIdx = idx;
+    const isLast = idx === s.transcript.length - 1;
+    updateTranscriptUI(idx, false);
+    const line = s.transcript[idx];
+
+    const advance = () => {
+      if (token !== runToken || !isPlaying) return;
+      beatTimer = setTimeout(() => playLineStep(idx + 1, token), isLast ? 250 : 340);
+    };
+
+    if (line.audio) {
+      const audio = new Audio(line.audio);
+      audio.muted = !audioOn;
+      currentAudio = audio;
+      audio.addEventListener('ended', advance, { once: true });
+      audio.addEventListener(
+        'error',
+        () => {
+          if (token === runToken && isPlaying) {
+            beatTimer = setTimeout(advance, Math.round((line.dur || 3.5) * 1000));
+          }
+        },
+        { once: true }
+      );
+      audio.play().catch(() => {
+        if (token === runToken && isPlaying) {
+          beatTimer = setTimeout(advance, Math.round((line.dur || 3.5) * 1000));
+        }
+      });
+    } else {
+      beatTimer = setTimeout(advance, Math.round((line.dur || 3.5) * 1000));
+    }
+  }
+
+  function startClock() {
+    if (clockTimer) clearInterval(clockTimer);
+    const timerEl = container.querySelector('#crm-timer');
+    clockTimer = setInterval(() => {
+      if (!isPlaying) return;
+      elapsedSec += 1;
+      if (timerEl) timerEl.textContent = `00:${String(elapsedSec).padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  function setWaveformPlaying(playing) {
+    const s = SCENARIOS[activeKey];
+    container.querySelectorAll('#waveform-bars > div').forEach((b) => {
+      if (playing) {
+        b.classList.add('wave-bar-active');
+        b.classList.remove('bg-on-navy-muted/60');
+        b.classList.add(s.isThreat ? 'bg-signal-crimson' : 'bg-emerald-verify');
+      } else {
+        b.classList.remove('wave-bar-active');
+      }
+    });
+  }
+
+  function pausePlayback() {
+    if (!isPlaying) return;
+    isPlaying = false;
+    isPaused = true;
+    if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+    if (beatTimer) {
+      clearTimeout(beatTimer);
+      beatTimer = null;
+    }
+    if (currentAudio && !currentAudio.ended) {
+      currentAudio.pause();
+    }
+    setWaveformPlaying(false);
+    container.querySelector('#crm-play-icon').textContent = 'play_arrow';
+    container.querySelector('#crm-play-label').textContent = 'Resume Call';
+    container.querySelector('#wave-status').textContent = 'PAUSED';
+  }
+
+  function resumePlayback() {
+    if (!isPaused) return;
+    isPlaying = true;
+    isPaused = false;
+    setWaveformPlaying(true);
+    container.querySelector('#crm-play-icon').textContent = 'pause';
+    container.querySelector('#crm-play-label').textContent = 'Pause Call';
+    container.querySelector('#wave-status').textContent = 'ANALYZING LIVE';
+    startClock();
+    if (currentAudio && !currentAudio.ended) {
+      currentAudio.muted = !audioOn;
+      currentAudio.play().catch(() => {});
+    } else {
+      playLineStep(lineIdx + 1, runToken);
     }
   }
 
   function startPlayback() {
     stopPlayback();
     isPlaying = true;
-    elapsed = 1;
-    spokenSecs.clear();
+    isPaused = false;
+    elapsedSec = 0;
+    const token = runToken;
+    const timerEl = container.querySelector('#crm-timer');
+    if (timerEl) timerEl.textContent = '00:00';
+
     container.querySelector('#decision-feedback').setAttribute('hidden', '');
     container.querySelector('#crm-play-icon').textContent = 'pause';
     container.querySelector('#crm-play-label').textContent = 'Pause Call';
     container.querySelector('#wave-status').textContent = 'ANALYZING LIVE';
 
-    const s = SCENARIOS[activeKey];
-    container.querySelectorAll('#waveform-bars > div').forEach((b) => {
-      b.classList.add('wave-bar-active');
-      b.classList.remove('bg-on-navy-muted/60');
-      b.classList.add(s.isThreat ? 'bg-signal-crimson' : 'bg-emerald-verify');
-    });
-
-    updateStream(1);
-    timer = setInterval(() => {
-      elapsed += 1;
-      updateStream(elapsed);
-    }, 1000);
+    setWaveformPlaying(true);
+    startClock();
+    playLineStep(0, token);
   }
 
   function bindEvents() {
@@ -302,19 +423,18 @@ export function initLiveConsole(container, { onCallResolved }) {
       btn.addEventListener('click', () => {
         stopPlayback();
         activeKey = btn.dataset.scen;
-        elapsed = 0;
-        spokenSecs.clear();
+        elapsedSec = 0;
+        lineIdx = -1;
         render();
+        document.dispatchEvent(new CustomEvent('neuroguard:animate-view', { detail: container }));
       });
     });
 
     container.querySelector('#crm-play-btn').addEventListener('click', () => {
       if (isPlaying) {
-        stopPlayback();
-        container.querySelector('#crm-play-icon').textContent = 'play_arrow';
-        container.querySelector('#crm-play-label').textContent = 'Resume Call';
-        container.querySelector('#wave-status').textContent = 'PAUSED';
-        container.querySelectorAll('#waveform-bars > div').forEach((b) => b.classList.remove('wave-bar-active'));
+        pausePlayback();
+      } else if (isPaused) {
+        resumePlayback();
       } else {
         startPlayback();
       }
@@ -322,7 +442,7 @@ export function initLiveConsole(container, { onCallResolved }) {
 
     container.querySelector('#crm-voice-btn').addEventListener('click', (e) => {
       audioOn = !audioOn;
-      if (!audioOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (currentAudio) currentAudio.muted = !audioOn;
       e.currentTarget.textContent = audioOn ? '🔊 Voice On' : '🔇 Muted';
     });
 

@@ -47,7 +47,7 @@ export function initRoiCalculator(container, { openPilotModal, onPresetChange, g
               </span>
               <h1 class="font-display text-[34px] sm:text-[46px] lg:text-[54px] font-bold text-on-midnight-navy leading-[1.06] tracking-tight">
                 Lose <span id="hero-loss-amt" class="text-red-400">₹1.80 Cr</span> to Fake Voice Calls —
-                <span class="block mt-1 text-cobalt-accent">Or Save <span id="hero-save-amt">₹1.72 Cr</span>/Yr.</span>
+                <span class="block mt-1 text-cobalt-accent"><span class="sec-hl">Or Save <span id="hero-save-amt">₹1.72 Cr</span>/Yr.</span></span>
               </h1>
               <p class="font-body text-[15px] md:text-[17px] text-on-navy-muted mt-3 max-w-2xl leading-relaxed">
                 Stopping just <strong class="text-on-midnight-navy">1 synthetic SIM-swap call</strong> pays for NeuroCall all year. Pick a desk scale or move the 4 sliders below.
@@ -237,6 +237,7 @@ export function initRoiCalculator(container, { openPilotModal, onPresetChange, g
         state = { ...preset };
         onPresetChange(preset.label);
         render();
+        document.dispatchEvent(new CustomEvent('neuroguard:animate-view', { detail: container }));
       });
     });
 

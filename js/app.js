@@ -10,8 +10,40 @@ const views = {
 };
 
 const navButtons = document.querySelectorAll('[data-view-btn]');
+let activeViewKey = 'savings';
+
+function animateSectionContent(container) {
+  if (!container) return;
+  const targets = Array.from(
+    container.querySelectorAll('h1, h2, h3, p, article, pre, .sec-anim, .grid > div')
+  );
+  targets.forEach((el) => {
+    el.classList.remove('sec-anim-item');
+    el.style.removeProperty('--stagger');
+  });
+  void container.offsetWidth;
+  targets.forEach((el, idx) => {
+    el.style.setProperty('--stagger', `${Math.min(idx, 9) * 55}ms`);
+    el.classList.add('sec-anim-item');
+  });
+
+  // Restart highlight sweeps inside the newly active section
+  container.querySelectorAll('.sec-hl, .hl-mark').forEach((hl) => {
+    hl.classList.remove('sec-hl', 'hl-mark');
+    void hl.offsetWidth;
+    hl.classList.add(hl.dataset.hlClass || 'sec-hl');
+  });
+}
+
+document.addEventListener('neuroguard:animate-view', (e) => {
+  animateSectionContent(e.detail);
+});
 
 function switchView(target) {
+  if (target !== 'calls') {
+    document.dispatchEvent(new CustomEvent('neuroguard:stop-calls'));
+  }
+  activeViewKey = target;
   Object.entries(views).forEach(([key, el]) => {
     if (key === target) el.removeAttribute('hidden');
     else el.setAttribute('hidden', '');
@@ -30,8 +62,160 @@ function switchView(target) {
         : 'app-nav-btn w-full text-left px-3 py-2.5 rounded-sm flex items-center gap-3 font-label text-[14px] font-semibold text-on-navy-muted hover:bg-navy-elevated cursor-pointer';
     }
   });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  animateSectionContent(views[target]);
+}
+
+// Portal-Peel Transition between Clean Landing Curtain <-> Interactive App Workspace
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo({ top: 0, behavior: 'instant' });
+
+const homeSection = document.getElementById('home-landing');
+const appWorkspace = document.getElementById('app-workspace');
+const mobileDockBar = document.getElementById('mobile-dock-bar');
+
+let isHomeActive = true;
+let isTransitioning = false;
+let isUnlockingScroll = false;
+let wheelIdleTimer = null;
+let maxUnlockTimer = null;
+let animDone = false;
+let touchStartY = 0;
+
+function lockPageScroll() {
+  document.documentElement.classList.add('scroll-locked');
+  document.body.classList.add('scroll-locked');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
+
+function unlockPageScroll() {
+  if (!isUnlockingScroll) return;
+  isUnlockingScroll = false;
+  isTransitioning = false;
+  clearTimeout(wheelIdleTimer);
+  clearTimeout(maxUnlockTimer);
+  wheelIdleTimer = null;
+  maxUnlockTimer = null;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.documentElement.classList.remove('scroll-locked');
+  document.body.classList.remove('scroll-locked');
+}
+
+lockPageScroll();
+
+function enterApp() {
+  if (!isHomeActive || isTransitioning) return;
+  isHomeActive = false;
+  isTransitioning = true;
+  isUnlockingScroll = true;
+  animDone = false;
+
+  lockPageScroll();
+  homeSection?.classList.add('is-dismissed');
+  appWorkspace?.classList.add('is-emerged');
+  mobileDockBar?.classList.add('is-visible');
+  animateSectionContent(views[activeViewKey]);
+
+  setTimeout(() => {
+    animDone = true;
+    // Wait briefly so any trackpad inertial wheel tail finishes cleanly while page stays locked at y=0
+    clearTimeout(wheelIdleTimer);
+    wheelIdleTimer = setTimeout(unlockPageScroll, 180);
+  }, 860);
+
+  // Absolute safety unlock cap in case user holds steady finger/wheel stream
+  maxUnlockTimer = setTimeout(unlockPageScroll, 1550);
+}
+
+function returnToHome() {
+  if (isHomeActive || isTransitioning) return;
+  document.dispatchEvent(new CustomEvent('neuroguard:stop-calls'));
+  isHomeActive = true;
+  isTransitioning = true;
+  isUnlockingScroll = false;
+  clearTimeout(wheelIdleTimer);
+  clearTimeout(maxUnlockTimer);
+
+  lockPageScroll();
+  homeSection?.classList.remove('is-dismissed');
+  appWorkspace?.classList.remove('is-emerged');
+  mobileDockBar?.classList.remove('is-visible');
+
+  // Replay clean Home text + highlighter entrance
+  homeSection?.querySelectorAll('.anim-up').forEach((el) => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+  homeSection?.querySelectorAll('.hl-mark').forEach((hl) => {
+    const cls = hl.className;
+    hl.className = '';
+    void hl.offsetWidth;
+    hl.className = cls;
+  });
+
+  setTimeout(() => {
+    isTransitioning = false;
+  }, 860);
+}
+
+window.addEventListener(
+  'wheel',
+  (e) => {
+    if (isTransitioning || isUnlockingScroll) {
+      e.preventDefault();
+      if (animDone && isUnlockingScroll) {
+        clearTimeout(wheelIdleTimer);
+        wheelIdleTimer = setTimeout(unlockPageScroll, 180);
+      }
+      return;
+    }
+    if (isHomeActive && e.deltaY > 6) {
+      e.preventDefault();
+      enterApp();
+    }
+  },
+  { passive: false }
+);
+
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length > 0) touchStartY = e.touches[0].clientY;
+  },
+  { passive: true }
+);
+
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!isHomeActive && !isTransitioning && !isUnlockingScroll) return;
+    if (isTransitioning || isUnlockingScroll) {
+      e.preventDefault();
+      return;
+    }
+    if (e.touches.length > 0 && touchStartY - e.touches[0].clientY > 18) {
+      e.preventDefault();
+      enterApp();
+    }
+  },
+  { passive: false }
+);
+
+window.addEventListener('keydown', (e) => {
+  if (!isHomeActive && !isTransitioning) return;
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+    e.preventDefault();
+    if (isHomeActive) enterApp();
+  }
+});
+
+document.getElementById('home-scroll-cue')?.addEventListener('click', enterApp);
+document.getElementById('sidebar-home-btn')?.addEventListener('click', returnToHome);
+document.getElementById('topbar-home-btn')?.addEventListener('click', returnToHome);
 
 navButtons.forEach((btn) => {
   btn.addEventListener('click', () => switchView(btn.dataset.viewBtn));
@@ -60,7 +244,7 @@ function renderProofView(container, openPilotModal) {
       <div>
         <span class="font-mono text-[11px] uppercase tracking-wider text-gold-ink">FIELD PROOF &amp; 24-HR SETUP</span>
         <h1 class="font-display text-[26px] md:text-[32px] font-bold text-light-on-surface leading-tight mt-0.5">
-          Real Helpline Audits &amp; 2-Line Setup Tester
+          Real Helpline Audits &amp; <span class="sec-hl">2-Line Setup Tester</span>
         </h1>
         <p class="font-body text-[14px] text-light-on-surface-muted mt-1">
           Why Indian forex helplines lose money today—and how fast NeuroCall plugs in without changing your servers.
@@ -68,7 +252,7 @@ function renderProofView(container, openPilotModal) {
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <article class="bg-light-surface border border-border-crisp rounded-md p-4 flex flex-col justify-between gap-3 shadow-sm">
+        <article class="card-lift bg-light-surface border border-border-crisp rounded-md p-4 flex flex-col justify-between gap-3 shadow-sm">
           <div>
             <span class="font-mono text-[11px] uppercase text-signal-crimson font-bold">CALL #1 · THOMAS COOK</span>
             <h2 class="font-headline text-[17px] font-bold text-light-on-surface mt-1">Passport &amp; card digits only</h2>
@@ -156,6 +340,8 @@ function closePilotModal() {
 
 document.getElementById('topbar-pilot-btn').addEventListener('click', openPilotModal);
 document.getElementById('sidebar-pilot-btn').addEventListener('click', openPilotModal);
+document.getElementById('home-pilot-top-btn')?.addEventListener('click', openPilotModal);
+document.getElementById('home-pilot-cta-btn')?.addEventListener('click', openPilotModal);
 document.getElementById('close-pilot-btn').addEventListener('click', closePilotModal);
 document.getElementById('cancel-pilot-btn').addEventListener('click', closePilotModal);
 

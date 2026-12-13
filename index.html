@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-locked">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1E1B16" />
-  <title>NeuroGuard App — Save Crores From Fake Voice Calls | Neural Defend</title>
+  <title>NeuroCall — Lose More or Save With Us? | Neural Defend</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231E1B16'/><text x='16' y='21' font-size='14' font-weight='800' fill='%23E09F27' text-anchor='middle' font-family='sans-serif'>ND</text></svg>" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -76,20 +76,216 @@
       0%, 100% { transform: scaleY(0.28); }
       50% { transform: scaleY(1); }
     }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes highlightSweep {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+    @keyframes sectionTextIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .wave-bar-active {
       animation: wavePulse 0.72s ease-in-out infinite;
       transform-origin: center;
+    }
+    .anim-up {
+      opacity: 0;
+      animation: fadeSlideUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .anim-d1 { animation-delay: 0.08s; }
+    .anim-d2 { animation-delay: 0.22s; }
+    .anim-d3 { animation-delay: 0.36s; }
+    .hl-mark {
+      position: relative;
+      display: inline-block;
+      padding: 0 0.3em;
+      z-index: 1;
+      color: #1E1B16;
+      font-weight: 700;
+      border-radius: 5px;
+    }
+    .hl-mark::before {
+      content: "";
+      position: absolute;
+      inset: 0.05em 0;
+      border-radius: 5px;
+      background: #E09F27;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: highlightSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+    }
+    .hl-mark-emerald { color: #ECFDF5; }
+    .hl-mark-emerald::before { background: #047857; animation-delay: 0.64s; }
+    .hl-mark-red { color: #FEF2F2; }
+    .hl-mark-red::before { background: #DC2626; animation-delay: 0.52s; }
+    .sec-hl {
+      position: relative;
+      display: inline-block;
+      padding: 0 0.26em;
+      z-index: 1;
+      border-radius: 4px;
+    }
+    .sec-hl::before {
+      content: "";
+      position: absolute;
+      inset: 0.06em 0;
+      border-radius: 4px;
+      background: rgba(224, 159, 39, 0.18);
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: highlightSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+    .hero-grid-bg {
+      background-image:
+        linear-gradient(rgba(224, 159, 39, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224, 159, 39, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .radar-ring { animation: radarPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .scroll-cue-anim { animation: scrollBounce 1.5s ease-in-out infinite; }
+    /* Portal-Peel Transition: Landing lifts & vanishes, App emerges from behind */
+    .landing-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      transform-origin: center top;
+      will-change: transform, opacity, filter, border-radius;
+      transition:
+        transform 0.85s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 0.62s cubic-bezier(0.4, 0, 0.2, 1),
+        filter 0.72s ease,
+        border-radius 0.85s ease;
+    }
+    .landing-curtain.is-dismissed {
+      transform: translateY(-104%) scale(0.92);
+      opacity: 0;
+      filter: blur(6px);
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      pointer-events: none;
+    }
+    @keyframes workspaceEmergeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(36px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .workspace-emerge {
+      transform-origin: center 30vh;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .workspace-emerge.is-emerged {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      pointer-events: auto;
+      animation: workspaceEmergeIn 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sec-anim-item {
+      opacity: 0;
+      animation: sectionTextIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger, 0ms) forwards;
+    }
+    .card-lift {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-3px);
+      border-color: #E09F27;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+    }
+    .mobile-dock-shell {
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+    }
+    .mobile-dock-shell.is-visible {
+      transform: translateY(0);
+    }
+    .scroll-locked {
+      overflow: hidden !important;
+      height: 100% !important;
+      overscroll-behavior: none !important;
     }
     input[type="range"] {
       accent-color: #805600;
     }
   </style>
 </head>
-<body class="bg-light-surface-slate text-light-on-surface font-body antialiased selection:bg-midnight-navy selection:text-on-midnight-navy">
-  <div class="min-h-screen flex flex-col lg:flex-row">
+<body class="scroll-locked bg-light-surface-slate text-light-on-surface font-body antialiased selection:bg-midnight-navy selection:text-on-midnight-navy">
 
-    <!-- DESKTOP APP SIDEBAR -->
-    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-midnight-navy text-on-midnight-navy border-r border-navy-border z-30">
+  <!-- SECTION 1: CLEAN & SIMPLE ANIMATED LANDING CURTAIN (Scroll down -> peels off & website emerges from behind) -->
+  <section id="home-landing" class="landing-curtain bg-midnight-navy text-on-midnight-navy hero-grid-bg overflow-hidden flex flex-col justify-between px-6 sm:px-10 lg:px-16 py-6 border-b-2 border-cobalt-accent/60">
+    <!-- Subtle Ambient Glow -->
+    <div class="pointer-events-none absolute -top-40 right-0 w-[460px] h-[460px] rounded-full bg-cobalt-accent/12 blur-3xl"></div>
+
+    <!-- Minimal Header -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-sm bg-cobalt-accent text-on-cobalt-accent shrink-0">
+          <span class="material-symbols-outlined text-[18px] sm:text-[20px]" aria-hidden="true">shield_lock</span>
+        </span>
+        <div class="font-headline font-bold text-[15px] sm:text-[18px] tracking-tight truncate">NeuroGuard <span class="text-cobalt-accent">× Neural Defend</span></div>
+      </div>
+
+      <button type="button" id="home-pilot-top-btn" class="px-3.5 py-2 rounded-sm border border-navy-border bg-navy-elevated text-on-midnight-navy font-label text-[12.5px] sm:text-[13px] font-semibold hover:border-cobalt-accent cursor-pointer transition-colors whitespace-nowrap shrink-0">
+        Book Pilot
+      </button>
+    </div>
+
+    <!-- Clean Centered Value Statement -->
+    <div class="relative z-10 max-w-4xl w-full mx-auto my-auto text-left sm:text-center">
+      <div class="anim-up inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-elevated/80 border border-navy-border mb-6">
+        <span class="relative flex h-2 w-2">
+          <span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+        </span>
+        <span class="font-mono text-[11px] uppercase tracking-widest text-on-navy-muted">NEUROCALL BY NEURAL DEFEND · 99.93% ACCURATE</span>
+      </div>
+
+      <h1 class="anim-up anim-d1 font-display text-[34px] sm:text-[48px] lg:text-[58px] font-bold leading-[1.12] tracking-tight text-on-midnight-navy">
+        Do you want to
+        <span class="hl-mark hl-mark-red">lose more</span>
+        to fake AI voice calls — or
+        <span class="hl-mark hl-mark-emerald">save with NeuroCall?</span>
+      </h1>
+
+      <p class="anim-up anim-d2 font-body text-[16px] sm:text-[19px] text-on-navy-muted max-w-2xl sm:mx-auto mt-6 leading-relaxed">
+        Built for forex &amp; remittance helplines — catch AI-cloned callers mid-call without blocking real customers.
+      </p>
+    </div>
+
+    <!-- Clean Bottom Scroll Prompt -->
+    <div class="relative z-10 w-full flex flex-col items-center gap-1.5 pb-1">
+      <button type="button" id="home-scroll-cue" class="anim-up anim-d3 flex flex-col items-center gap-1.5 text-on-navy-muted hover:text-cobalt-accent cursor-pointer transition-colors">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em]">Scroll down to enter</span>
+        <span class="material-symbols-outlined text-[22px] text-cobalt-accent scroll-cue-anim" aria-hidden="true">keyboard_double_arrow_down</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: MAIN INTERACTIVE WEB APP WORKSPACE (Emerges cleanly from beneath as Landing leaves) -->
+  <div id="app-workspace" class="workspace-emerge min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP APP SIDEBAR (Sticky within App Workspace so Home stays edge-to-edge!) -->
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-midnight-navy text-on-midnight-navy border-r border-navy-border z-30">
       <div class="p-5 border-b border-navy-border flex items-center gap-3">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-cobalt-accent text-on-cobalt-accent">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
@@ -101,6 +297,10 @@
       </div>
 
       <nav class="flex-1 p-3 flex flex-col gap-1.5" aria-label="App workspace navigation">
+        <button type="button" id="sidebar-home-btn" class="w-full text-left px-3 py-2 rounded-sm flex items-center gap-3 font-mono text-[12px] text-cobalt-accent border border-navy-border/70 bg-navy-elevated/60 hover:bg-navy-elevated cursor-pointer mb-1">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+          <span>Back to Home</span>
+        </button>
         <button type="button" data-view-btn="savings" class="app-nav-btn w-full text-left px-3 py-2.5 rounded-sm flex items-center gap-3 font-label text-[14px] font-semibold bg-cobalt-accent text-on-cobalt-accent cursor-pointer">
           <span class="material-symbols-outlined text-[19px]" aria-hidden="true">calculate</span>
           <span>Loss vs. Savings</span>
@@ -131,35 +331,38 @@
     </aside>
 
     <!-- MAIN APP SHELL -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-6">
+    <div class="flex-1 flex flex-col min-h-screen pb-20 lg:pb-6 min-w-0">
       <!-- Top App Status Bar -->
       <header class="sticky top-0 z-20 bg-light-surface border-b border-border-crisp">
         <div class="bg-midnight-navy text-on-midnight-navy px-3 py-1 text-center font-mono text-[10px] tracking-wider uppercase">
           SIMULATED WEB APP DEMO · NO REAL CUSTOMER DATA · NO CLONED REAL VOICES
         </div>
-        <div class="px-4 md:px-6 h-14 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
+        <div class="px-3 sm:px-4 md:px-6 min-h-14 py-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm bg-midnight-navy text-cobalt-accent shrink-0">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_lock</span>
             </span>
             <div class="min-w-0">
-              <div class="font-headline font-bold text-[15px] md:text-[16px] text-light-on-surface truncate">
+              <div class="font-headline font-bold text-[14px] md:text-[16px] text-light-on-surface truncate">
                 <span id="topbar-desk-label">BookMyForex Scale</span>
                 <span class="hidden sm:inline font-mono text-[11px] font-normal text-light-on-surface-subtle"> · 24×7 Forex &amp; Remittance Desk</span>
               </div>
-              <div class="font-mono text-[11px] text-emerald-verify flex items-center gap-1.5">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-verify"></span>
-                <span>NeuroCall #1 (99.93%) · Live</span>
+              <div class="font-mono text-[10px] sm:text-[11px] text-emerald-verify flex items-center gap-1 whitespace-nowrap">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-verify shrink-0"></span>
+                <span>NeuroCall 99.93%</span>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <div class="px-2.5 py-1 rounded-xs bg-emerald-tint border border-emerald-verify/20 font-mono text-[11px] text-on-emerald-tint tabular-nums">
-              Saved: <strong id="topbar-saved-amt">₹0</strong>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="topbar-home-btn" class="lg:hidden px-2 py-1 rounded-xs border border-border-crisp bg-light-surface-slate font-mono text-[10px] text-light-on-surface cursor-pointer">
+              ↑ Home
+            </button>
+            <div class="px-2 py-1 rounded-xs bg-emerald-tint border border-emerald-verify/20 font-mono text-[10px] sm:text-[11px] text-on-emerald-tint tabular-nums">
+              <strong id="topbar-saved-amt">₹0</strong>
             </div>
-            <button type="button" id="topbar-pilot-btn" class="px-3 py-1.5 rounded-sm bg-cobalt-accent text-on-cobalt-accent font-label text-[12px] font-bold hover:bg-cobalt-hover cursor-pointer">
-              24-Hr Pilot
+            <button type="button" id="topbar-pilot-btn" class="px-2.5 sm:px-3 py-1.5 rounded-sm bg-cobalt-accent text-on-cobalt-accent font-label text-[11px] sm:text-[12px] font-bold hover:bg-cobalt-hover cursor-pointer">
+              Pilot
             </button>
           </div>
         </div>
@@ -181,26 +384,27 @@
       </main>
     </div>
 
-    <!-- MOBILE BOTTOM APP DOCK -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-border-crisp grid grid-cols-4 h-16" aria-label="Mobile app tabs">
-      <button type="button" data-view-btn="savings" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-gold-ink font-label text-[11px] font-bold border-t-2 border-cobalt-accent bg-light-surface-slate cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
-        <span>Savings</span>
-      </button>
-      <button type="button" data-view-btn="calls" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
-        <span>Live Calls</span>
-      </button>
-      <button type="button" data-view-btn="quiz" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
-        <span>Agent Quiz</span>
-      </button>
-      <button type="button" data-view-btn="proof" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
-        <span>Proof</span>
-      </button>
-    </nav>
   </div>
+
+  <!-- MOBILE BOTTOM APP DOCK (Slides up when user enters App Workspace) -->
+  <nav id="mobile-dock-bar" class="mobile-dock-shell lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-border-crisp grid grid-cols-4 h-16" aria-label="Mobile app tabs">
+    <button type="button" data-view-btn="savings" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-gold-ink font-label text-[11px] font-bold border-t-2 border-cobalt-accent bg-light-surface-slate cursor-pointer">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+      <span>Savings</span>
+    </button>
+    <button type="button" data-view-btn="calls" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
+      <span>Live Calls</span>
+    </button>
+    <button type="button" data-view-btn="quiz" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+      <span>Agent Quiz</span>
+    </button>
+    <button type="button" data-view-btn="proof" class="app-nav-btn flex flex-col items-center justify-center gap-0.5 text-light-on-surface-muted font-label text-[11px] font-semibold border-t-2 border-transparent cursor-pointer">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+      <span>Proof</span>
+    </button>
+  </nav>
 
   <!-- Pilot Modal -->
   <dialog id="pilot-modal" aria-labelledby="pilot-modal-title" aria-describedby="pilot-modal-desc" class="rounded-md border border-border-crisp bg-light-surface-card text-light-on-surface p-0 max-w-lg w-full shadow-xl backdrop:bg-midnight-navy/60">
